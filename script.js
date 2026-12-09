@@ -91,185 +91,109 @@ document.querySelectorAll(".card").forEach((card) => {
   });
 });
 
-// --- 3D backdrop: glowing point-sphere + orbit rings + wireframe cube + starfield (pure canvas) ---
-(function init3d() {
+// --- Clean AI backdrop: drifting neural network (2D canvas, no libraries) ---
+// Subtle nodes + connections; links brighten gently near the cursor.
+// Kept faint on purpose so all text stays perfectly readable.
+(function initNeural() {
   const canvas = document.getElementById("bg3d");
   if (!canvas || !canvas.getContext) return;
   const ctx = canvas.getContext("2d");
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let W = 0, H = 0;
+  let W = 0, H = 0, nodes = [];
+
+  function seed() {
+    const count = Math.max(28, Math.min(85, Math.floor((W * H) / 19000)));
+    nodes = [];
+    for (let i = 0; i < count; i++) {
+      nodes.push({
+        x: Math.random() * W,
+        y: Math.random() * H,
+        vx: (Math.random() - 0.5) * 0.35,
+        vy: (Math.random() - 0.5) * 0.35,
+        r: 1.2 + Math.random() * 1.4,
+        pink: i % 7 === 0,
+        ph: Math.random() * Math.PI * 2,
+      });
+    }
+  }
+
   function resize() {
     W = canvas.width = window.innerWidth;
     H = canvas.height = window.innerHeight;
+    seed();
   }
   resize();
   window.addEventListener("resize", resize);
 
-  // Fibonacci sphere points + near-neighbour edges (dense + large).
-  const N = 180, pts = [], edges = [];
-  const golden = Math.PI * (3 - Math.sqrt(5));
-  for (let i = 0; i < N; i++) {
-    const y = 1 - (i / (N - 1)) * 2;
-    const r = Math.sqrt(Math.max(0, 1 - y * y));
-    const theta = golden * i;
-    pts.push([Math.cos(theta) * r, y, Math.sin(theta) * r]);
-  }
-  for (let i = 0; i < N; i++) {
-    const near = pts
-      .map((p, j) => [j, Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1], p[2] - pts[i][2])])
-      .filter(([, d]) => d > 0)
-      .sort((a, b) => a[1] - b[1])
-      .slice(0, 3);
-    near.forEach(([j]) => { if (i < j) edges.push([i, j]); });
-  }
-  const cubeEdges = [
-    [-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1],
-  ];
-  const cubePairs = [[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]];
+  let tx = -9999, ty = -9999, mx = -9999, my = -9999;
+  window.addEventListener("mousemove", (e) => { tx = e.clientX; ty = e.clientY; });
+  document.addEventListener("mouseleave", () => { tx = -9999; ty = -9999; });
 
-  // Orbit rings (atom-style) around the sphere: two tilted circles.
-  const rings = [];
-  for (let r = 0; r < 2; r++) {
-    const ringPts = [];
-    for (let i = 0; i < 90; i++) {
-      const a = (i / 90) * Math.PI * 2;
-      ringPts.push([Math.cos(a) * 1.38, Math.sin(a) * 1.38, 0]);
+  function draw(now) {
+    if (tx > -9000) {
+      mx += (tx - mx) * 0.08;
+      my += (ty - my) * 0.08;
+    } else {
+      mx = -9999; my = -9999;
     }
-    rings.push({ pts: ringPts, tiltX: r === 0 ? 0.9 : 0.35, tiltZ: r === 0 ? 0.4 : -0.35, dir: r === 0 ? 1 : -1, phase: r * 1.7 });
-  }
-
-  // Twinkling starfield spread over the whole backdrop.
-  let stars = [];
-  function seedStars() {
-    stars = [];
-    const count = Math.min(130, Math.floor((W * H) / 13000));
-    for (let i = 0; i < count; i++) {
-      stars.push([Math.random() * W, Math.random() * H, Math.random(), Math.random() * Math.PI * 2]);
-    }
-  }
-  seedStars();
-  window.addEventListener("resize", seedStars);
-
-  let mx = 0, my = 0, tx = 0, ty = 0, t = 0;
-  window.addEventListener("mousemove", (e) => {
-    tx = e.clientX / window.innerWidth - 0.5;
-    ty = e.clientY / window.innerHeight - 0.5;
-  });
-
-  function project(p, cx, cy, scale, speed = 0.0004) {
-    const [x, y, z] = p;
-    const cosY = Math.cos(t * speed + mx * 0.9), sinY = Math.sin(t * speed + mx * 0.9);
-    const cosX = Math.cos(0.5 + my * 0.8), sinX = Math.sin(0.5 + my * 0.8);
-    const x1 = x * cosY + z * sinY;
-    const z1 = -x * sinY + z * cosY;
-    const y2 = y * cosX - z1 * sinX;
-    const z2 = y * sinX + z1 * cosX;
-    const f = scale / (3.2 - z2);
-    return [cx + x1 * f, cy + y2 * f, z2];
-  }
-
-  function ringPoint(p, ring) {
-    const a = t * 0.0011 * ring.dir + ring.phase;
-    const cosA = Math.cos(a), sinA = Math.sin(a);
-    const x1 = p[0] * cosA - p[1] * sinA;
-    const y1 = p[0] * sinA + p[1] * cosA;
-    const cosX = Math.cos(ring.tiltX), sinX = Math.sin(ring.tiltX);
-    const y2 = y1 * cosX;
-    const z2 = y1 * sinX;
-    const cosZ = Math.cos(ring.tiltZ), sinZ = Math.sin(ring.tiltZ);
-    return [x1 * cosZ - y2 * sinZ, x1 * sinZ + y2 * cosZ, z2];
-  }
-
-  function draw() {
-    mx += (tx - mx) * 0.06;
-    my += (ty - my) * 0.06;
     const light = document.body.classList.contains("light");
+    const orange = light ? "232,93,4" : "255,140,50";
+    const pink = light ? "219,39,119" : "255,90,150";
+    const lineScale = light ? 0.7 : 1;
     ctx.clearRect(0, 0, W, H);
-    const cx = W * (W < 700 ? 0.7 : 0.77), cy = H * 0.4, scale = Math.min(W, H) * 1.05;
-    const orange = light ? "232,93,4" : "255,122,24";
-    const pink = light ? "219,39,119" : "255,77,141";
 
-    // Starfield (twinkles, drifts slightly with the mouse).
-    for (const [sx, sy, sd, ph] of stars) {
-      const tw = 0.55 + 0.45 * Math.sin(t * 0.002 + ph);
-      const alpha = (light ? 0.08 : 0.16) + 0.32 * sd * tw;
-      ctx.fillStyle = `rgba(${sd > 0.82 ? pink : orange},${alpha.toFixed(3)})`;
-      ctx.beginPath();
-      ctx.arc(sx + mx * 16 * sd, sy + my * 12 * sd, 0.8 + sd * 1.4, 0, Math.PI * 2);
-      ctx.fill();
+    for (const n of nodes) {
+      n.x += n.vx; n.y += n.vy;
+      if (n.x < -10) n.x = W + 10; else if (n.x > W + 10) n.x = -10;
+      if (n.y < -10) n.y = H + 10; else if (n.y > H + 10) n.y = -10;
     }
 
-    const proj = pts.map((p) => project(p, cx, cy, scale));
-    ctx.lineWidth = 1.2;
-    for (const [a, b] of edges) {
-      const alpha = 0.1 + 0.24 * ((proj[a][2] + 1) / 2);
-      ctx.strokeStyle = `rgba(${a % 5 === 0 ? pink : orange},${alpha.toFixed(3)})`;
-      ctx.beginPath();
-      ctx.moveTo(proj[a][0], proj[a][1]);
-      ctx.lineTo(proj[b][0], proj[b][1]);
-      ctx.stroke();
-    }
-
-    // Orbit rings around the sphere (drawn before the dots so the sphere sits inside).
-    rings.forEach((ring, ri) => {
-      const rp = ring.pts.map((p) => project(ringPoint(p, ring), cx, cy, scale));
-      ctx.lineWidth = 2;
-      for (let i = 0; i < rp.length; i++) {
-        const a = rp[i], b = rp[(i + 1) % rp.length];
-        const alpha = 0.16 + 0.36 * (((a[2] + b[2]) / 2 + 1) / 2);
-        ctx.strokeStyle = `rgba(${ri === 0 ? orange : pink},${alpha.toFixed(3)})`;
-        ctx.beginPath();
-        ctx.moveTo(a[0], a[1]);
-        ctx.lineTo(b[0], b[1]);
-        ctx.stroke();
-        if (i % 10 === 0) {
-          ctx.fillStyle = `rgba(${ri === 0 ? pink : orange},0.85)`;
+    // Node-to-node connections (fade with distance).
+    ctx.lineWidth = 1;
+    for (let i = 0; i < nodes.length; i++) {
+      for (let j = i + 1; j < nodes.length; j++) {
+        const a = nodes[i], b = nodes[j];
+        const dx = a.x - b.x, dy = a.y - b.y;
+        const d2 = dx * dx + dy * dy;
+        if (d2 < 22500) { // 150px
+          const alpha = (1 - Math.sqrt(d2) / 150) * 0.2 * lineScale;
+          ctx.strokeStyle = `rgba(${orange},${alpha.toFixed(3)})`;
           ctx.beginPath();
-          ctx.arc(a[0], a[1], 3.2, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(b.x, b.y);
+          ctx.stroke();
         }
       }
-    });
-
-    // Sphere dots: glowing halo on the front face + bright core.
-    proj.forEach(([x, y, z], idx) => {
-      const depth = (z + 1) / 2;
-      const col = idx % 5 === 0 ? pink : orange;
-      const r = 1.9 + depth * 2.3;
-      if (z > 0.15) {
-        ctx.fillStyle = `rgba(${col},${(0.1 + 0.13 * depth).toFixed(3)})`;
-        ctx.beginPath();
-        ctx.arc(x, y, r * 2.7, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      ctx.fillStyle = `rgba(${col},${(0.38 + 0.55 * depth).toFixed(3)})`;
-      ctx.beginPath();
-      ctx.arc(x, y, r, 0, Math.PI * 2);
-      ctx.fill();
-    });
-
-    // Wireframe cube, lower-left: larger, brighter, spinning faster.
-    const cube = cubeEdges.map((p) => project(p, W * 0.15, H * 0.8, scale * 0.52, 0.0009));
-    ctx.strokeStyle = `rgba(${orange},0.55)`;
-    ctx.lineWidth = 2;
-    for (const [a, b] of cubePairs) {
-      ctx.beginPath();
-      ctx.moveTo(cube[a][0], cube[a][1]);
-      ctx.lineTo(cube[b][0], cube[b][1]);
-      ctx.stroke();
     }
-    for (const [x, y] of cube) {
-      ctx.fillStyle = `rgba(${pink},0.8)`;
+
+    // Gentle links from the cursor to nearby nodes.
+    if (mx > -9000) {
+      for (const n of nodes) {
+        const dx = n.x - mx, dy = n.y - my;
+        const d = Math.hypot(dx, dy);
+        if (d < 170) {
+          ctx.strokeStyle = `rgba(${n.pink ? pink : orange},${((1 - d / 170) * 0.35 * lineScale).toFixed(3)})`;
+          ctx.beginPath();
+          ctx.moveTo(mx, my);
+          ctx.lineTo(n.x, n.y);
+          ctx.stroke();
+        }
+      }
+    }
+
+    // Nodes (soft pulse).
+    for (const n of nodes) {
+      const pulse = 0.85 + 0.3 * Math.sin(now * 0.002 + n.ph);
+      ctx.fillStyle = `rgba(${n.pink ? pink : orange},${(0.42 * lineScale).toFixed(3)})`;
       ctx.beginPath();
-      ctx.arc(x, y, 3, 0, Math.PI * 2);
+      ctx.arc(n.x, n.y, n.r * pulse, 0, Math.PI * 2);
       ctx.fill();
     }
   }
 
   function loop(now) {
-    t = now;
-    draw();
+    draw(now);
     requestAnimationFrame(loop);
   }
-  if (reduced) { draw(); } else { requestAnimationFrame(loop); }
+  if (reduced) { draw(0); } else { requestAnimationFrame(loop); }
 })();
