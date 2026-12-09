@@ -24,7 +24,12 @@ h1{font-size:clamp(40px,7vw,76px);line-height:1.05;margin:8px 0}
 #typed{color:var(--text);font-weight:600}
 .cursor{color:var(--accent);animation:blink 1s steps(2) infinite}
 @keyframes blink{50%{opacity:0}}
-.lede{max-width:640px;color:var(--muted)}
+.lede{max-width:620px;color:var(--text);opacity:.92;font-size:17px;text-shadow:0 1px 14px rgba(0,0,0,.6)}
+body.light .lede{text-shadow:0 1px 10px rgba(255,255,255,.85)}
+.role{text-shadow:0 1px 12px rgba(0,0,0,.55)}
+body.light .role{text-shadow:0 1px 8px rgba(255,255,255,.85)}
+.eyebrow{text-shadow:0 1px 10px rgba(0,0,0,.55)}
+body.light .eyebrow{text-shadow:0 1px 8px rgba(255,255,255,.85)}
 .cta-row{display:flex;flex-wrap:wrap;gap:12px;margin:26px 0}
 .btn{display:inline-block;padding:11px 18px;border-radius:10px;border:1px solid var(--line);color:var(--text);text-decoration:none;background:var(--panel)}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
@@ -60,7 +65,7 @@ footer{border-top:1px solid var(--line);padding:24px;text-align:center;color:var
 body.light #bg3d{opacity:.45}
 #webgl3d{position:fixed;inset:0;width:100%;height:100%;z-index:-1;opacity:.96;pointer-events:none}
 body.light #webgl3d{opacity:.5}
-body.webgl-on #bg3d{opacity:.35}
+body.webgl-on #bg3d{opacity:.22}
 body.webgl-on.light #bg3d{opacity:.18}
 
 /* Animated gradient-mesh background banner (fixed, behind the canvas). */
@@ -84,10 +89,14 @@ body.light .topbar{background:rgba(246,247,249,.82)}
 
 /* Hero banner: glass panel over the 3D scene, with glowing orbs. */
 .hero{position:relative;overflow:hidden;margin-top:26px;padding:56px 40px 40px;border:1px solid var(--line);border-radius:24px;
-  background:linear-gradient(135deg, rgba(255,122,24,.07), rgba(255,77,141,.04) 45%, rgba(122,63,255,.06));
+  background:
+    linear-gradient(90deg, rgba(9,12,17,.86) 0%, rgba(9,12,17,.64) 48%, rgba(9,12,17,.20) 78%, rgba(9,12,17,0) 100%),
+    linear-gradient(135deg, rgba(255,122,24,.07), rgba(255,77,141,.04) 45%, rgba(122,63,255,.06));
   box-shadow:0 24px 70px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.07);
   backdrop-filter:blur(0px);-webkit-backdrop-filter:blur(0px)}
-body.light .hero{background:linear-gradient(135deg, rgba(232,93,4,.07), rgba(219,39,119,.04) 45%, rgba(109,40,217,.05))}
+body.light .hero{background:
+    linear-gradient(90deg, rgba(246,247,249,.90) 0%, rgba(246,247,249,.68) 48%, rgba(246,247,249,.24) 80%, rgba(246,247,249,0) 100%),
+    linear-gradient(135deg, rgba(232,93,4,.07), rgba(219,39,119,.04) 45%, rgba(109,40,217,.05))}
 body.light .hero::before{background:radial-gradient(circle, rgba(232,93,4,.18), transparent 65%)}
 body.light .hero::after{background:radial-gradient(circle, rgba(219,39,119,.18), transparent 65%)}
 .hero::before{content:"";position:absolute;width:430px;height:430px;border-radius:50%;top:-190px;right:-80px;

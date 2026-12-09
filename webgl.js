@@ -74,7 +74,7 @@ function initWebGL(canvas) {
   pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
   const particles = new THREE.Points(
     pGeo,
-    new THREE.PointsMaterial({ color: 0xffb066, size: 0.05, transparent: true, opacity: 0.9 })
+    new THREE.PointsMaterial({ color: 0xffb066, size: 0.05, transparent: true, opacity: 0.75 })
   );
   group.add(particles);
 
@@ -107,11 +107,12 @@ function initWebGL(canvas) {
       group.position.set(0, 1.35, 0);
       group.scale.setScalar(0.62);
     } else if (aspect < 1.25) {
-      group.position.set(1.1, 0.55, 0);
-      group.scale.setScalar(0.85);
+      group.position.set(1.35, 0.5, 0);
+      group.scale.setScalar(0.8);
     } else {
-      group.position.set(2.15, 0.35, 0);
-      group.scale.setScalar(1);
+      // Shifted right + slightly smaller so hero description text stays clear.
+      group.position.set(2.7, 0.2, 0);
+      group.scale.setScalar(0.92);
     }
   }
   layout();
@@ -140,8 +141,10 @@ function initWebGL(canvas) {
     group.rotation.x = my * 0.55;
 
     // Fade the WebGL layer down as the visitor scrolls into the content.
+    // Base opacity respects the theme (calmer in light mode, live toggle-safe).
     const fade = THREE.MathUtils.clamp(1 - window.scrollY / 1100, 0.3, 1);
-    canvas.style.opacity = String(0.96 * fade);
+    const base = document.body.classList.contains('light') ? 0.48 : 0.92;
+    canvas.style.opacity = String(base * fade);
 
     renderer.render(scene, camera);
     if (!reduced) requestAnimationFrame(tick);
