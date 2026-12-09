@@ -1,0 +1,67 @@
+:root{
+  --bg:#0b0e13; --panel:#11161f; --line:#1f2937; --text:#d7dde7; --muted:#7c8899;
+  --accent:#ff7a18; --ok:#35d07f;
+}
+body.light{
+  --bg:#f6f7f9; --panel:#ffffff; --line:#d9dee6; --text:#17202b; --muted:#5b6b7f; --accent:#e85d04;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text)}
+a{color:var(--accent)}
+.topbar{position:sticky;top:0;display:flex;align-items:center;gap:20px;padding:12px 22px;background:var(--bg);border-bottom:1px solid var(--line);z-index:10}
+.brand{font-weight:800;font-size:22px;color:var(--text);text-decoration:none}
+.brand span{color:var(--accent)}
+.topbar nav{display:flex;gap:18px;margin-left:auto}
+.topbar nav a{color:var(--text);text-decoration:none}
+.topbar nav a:hover{color:var(--accent)}
+#theme-toggle{background:none;border:1px solid var(--line);border-radius:8px;color:var(--text);font-size:18px;padding:4px 10px;cursor:pointer}
+main{max-width:1080px;margin:0 auto;padding:0 22px}
+.hero{padding:72px 0 40px}
+.eyebrow{color:var(--accent);font-weight:600;letter-spacing:.02em}
+h1{font-size:clamp(40px,7vw,76px);line-height:1.05;margin:8px 0}
+.role{font-size:22px;color:var(--muted)}
+#typed{color:var(--text);font-weight:600}
+.cursor{color:var(--accent);animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+.lede{max-width:640px;color:var(--muted)}
+.cta-row{display:flex;flex-wrap:wrap;gap:12px;margin:26px 0}
+.btn{display:inline-block;padding:11px 18px;border-radius:10px;border:1px solid var(--line);color:var(--text);text-decoration:none;background:var(--panel)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+.btn:hover{transform:translateY(-1px)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin:36px 0 8px}
+.stats div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+.stats strong{display:block;font-size:30px;color:var(--accent)}
+.stats span{color:var(--muted);font-size:13px}
+.fine{color:var(--muted);font-size:12px}
+section{padding:52px 0}
+h2{font-size:32px;margin:0 0 22px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.chip{padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--text);cursor:pointer}
+.chip.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px}
+.card img{width:100%;border-radius:8px;margin-bottom:12px}
+.card h3{margin:4px 0 8px}
+.card p{color:var(--muted)}
+.card .tags{font-size:13px;color:var(--accent)}
+.card .price{font-weight:700;color:var(--ok)}
+.card.hidden{display:none}
+.steps li{margin:12px 0;color:var(--muted)}
+.steps strong{color:var(--text)}
+.contact-grid{display:flex;flex-wrap:wrap;gap:12px;margin:18px 0}
+.reveal{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s ease}
+.reveal.visible{opacity:1;transform:none}
+footer{border-top:1px solid var(--line);padding:24px;text-align:center;color:var(--muted);font-size:13px}
+.soon{color:var(--muted);font-style:italic}
+
+/* --- 3D / flashy layer --- */
+#bg3d{position:fixed;inset:0;width:100%;height:100%;z-index:-1;opacity:.6;pointer-events:none}
+body.light #bg3d{opacity:.28}
+.hero h1{background:linear-gradient(92deg,var(--text) 30%,var(--accent) 70%,#ff4d8d);-webkit-background-clip:text;background-clip:text;color:transparent}
+.grid{perspective:1100px}
+.card{transition:box-shadow .3s ease,border-color .3s ease;transform-style:preserve-3d;will-change:transform}
+.card:hover{border-color:var(--accent);box-shadow:0 18px 44px rgba(255,122,24,.16),0 4px 14px rgba(0,0,0,.35)}
+.btn.primary{box-shadow:0 8px 24px rgba(255,122,24,.35)}
+.btn.primary:hover{box-shadow:0 12px 32px rgba(255,122,24,.5)}
+.eyebrow{text-transform:uppercase;letter-spacing:.14em;font-size:13px}
